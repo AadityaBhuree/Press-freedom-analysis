@@ -2,11 +2,12 @@ import os
 import json
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, LabelEncoder
 import joblib
 
 def run_preprocessing(data_path="dataset.csv", output_dir="."):
+    from sklearn.model_selection import train_test_split
+    from sklearn.preprocessing import StandardScaler, LabelEncoder
+
     os.makedirs("models", exist_ok=True)
     print(f"--- Loading Dataset from '{data_path}' ---")
     df = pd.read_csv(data_path)

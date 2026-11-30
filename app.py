@@ -6,6 +6,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 import seaborn as sns
 import joblib
+from predictor import calculate_derived_features, FEATURE_NAMES
 
 st.set_page_config(
     page_title="World Press Freedom ML Dashboard",
@@ -126,22 +127,27 @@ with tab2:
         ji = c9.number_input("Journalist Imprisoned", 0, 100, 0)
         mwi = c10.number_input("Media Workers Imprisoned", 0, 50, 0)
 
-    # Derived Features
-    press_danger = jk + mwk + ji + mwi
-    subscores = [pol_score, econ_score, leg_score, soc_score, sec_score]
-    score_var = float(np.var(subscores))
-    score_range = float(np.max(subscores) - np.min(subscores))
-    score_min = float(np.min(subscores))
+    # Derived Features via predictor module
+    derived = calculate_derived_features(
+        politic_score=pol_score,
+        economic_score=econ_score,
+        legislative_score=leg_score,
+        social_score=soc_score,
+        security_score=sec_score,
+        journalist_killed=int(jk),
+        media_workers_killed=int(mwk),
+        journalist_imprisoned=int(ji),
+        media_workers_imprisoned=int(mwi),
+    )
+    press_danger = derived["Press_Danger_Index"]
+    score_var = derived["Score_Variance"]
+    score_range = derived["Score_Range"]
+    score_min = derived["Score_Min"]
     
     region_encoded = int(region_le.transform([region])[0]) if region_le else 0
     
     # Feature vector matching leak-free preprocessed training set (14 exogenous indicators)
-    feature_names = [
-        'Region', 'Politic Score', 'Economic Score', 'Legislative Score',
-        'Social Score', 'Security Score', 'Journalist Killed',
-        'Media Workers Killed', 'Journalist Imprisoned', 'Media Workers Imprisoned',
-        'Press_Danger_Index', 'Score_Variance', 'Score_Range', 'Score_Min'
-    ]
+    feature_names = FEATURE_NAMES
     input_vector = pd.DataFrame([[
         region_encoded, pol_score, econ_score, leg_score, soc_score, sec_score,
         jk, mwk, ji, mwi, press_danger, score_var, score_range, score_min
