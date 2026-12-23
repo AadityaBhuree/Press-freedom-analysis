@@ -10,12 +10,11 @@ from predictor import calculate_derived_features, FEATURE_NAMES
 
 st.set_page_config(
     page_title="World Press Freedom ML Dashboard",
-    page_icon="📰",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-st.title("📰 World Press Freedom Index — Interactive ML Dashboard")
+st.title("World Press Freedom Index — Interactive ML Dashboard")
 st.markdown("Predicting and analyzing press freedom classification across 181 countries using machine learning.")
 
 @st.cache_data
